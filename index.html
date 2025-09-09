@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أوقات الصلاة - المغرب 🌙</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Amiri', serif;
+      background: linear-gradient(135deg, #e6f7ff, #f0f9ff, #ffffff);
+      color: #2c3e50;
+      text-align: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: background 0.5s ease;
+    }
+
+    /* 🌅 Diaporama de fond animé */
+    .bg-slideshow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      opacity: 0.2;
+    }
+
+    .bg-slideshow img {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      animation: fade 15s infinite;
+    }
+
+    @keyframes fade {
+      0%, 20% { opacity: 1; }
+      33%, 100% { opacity: 0; }
+    }
+
+    /* ✨ Étoiles scintillantes en fond */
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .stars::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: radial-gradient(white 1px, transparent 1px);
+      background-size: 50px 50px;
+      opacity: 0.3;
+      animation: twinkle 8s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.1; }
+      50% { opacity: 0.4; transform: scale(1.1); }
+      100% { opacity: 0.2; }
+    }
+
+    /* 🌙 Lune flottante décorative */
+    .moon {
+      position: fixed;
+      top: 80px;
+      left: 80px;
+      width: 60px;
+      height: 60px;
+      background: url('https://i.ibb.co/6YQdXjW/moon-svg.png') no-repeat center;
+      background-size: contain;
+      opacity: 0.7;
+      animation: float 6s ease-in-out infinite, pulse 4s ease-in-out infinite, rotate 30s linear infinite;
+      z-index: -1;
+      filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(175deg);
+      transform-origin: center;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg) translateY(0); }
+      to { transform: rotate(360deg) translateY(0); }
+    }
+
+    header {
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+      margin-bottom: 30px;
+    }
+
+    /* 🖋️ Calligraphie animée pour le nom de la ville */
+    header h1 {
+      font-family: 'Amiri', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(to right, #3498db, #2c3e50);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+      to { text-shadow: 0 0 15px rgba(52, 152, 219, 0.5), 0 0 25px rgba(52, 152, 219, 0.3); }
+    }
+
+    header p {
+      margin: 15px 0 0;
+      font-size: 1.2rem;
+      color: #7f8c8d;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+
+    #ramadan-indicator {
+      margin-top: 5px;
+      font-size: 0.9rem;
+      color: #e67e22;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* Cercle des prières */
+    .prayer-circle {
+      position: relative;
+      width: 380px;
+      height: 380px;
+      margin: 30px auto;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      opacity: 0;
+      transform: translateY(30px) scale(0.9);
+      animation: fadeInUp 1s forwards 0.5s;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .center-time {
+      position: absolute;
+      text-align: center;
+      z-index: 20;
+    }
+
+    .center-time .current-prayer {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #3498db;
+      margin-bottom: 5px;
+    }
+
+    .center-time .current-time {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+
+    .center-time .next-prayer {
+      font-size: 1.1rem;
+      color: #7f8c8d;
+      margin-top: 5px;
+    }
+
+    /* ✨ Style élégant pour le temps restant */
+    .remaining-elegant {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 16px;
+      background: rgba(52, 152, 219, 0.12);
+      border: 1px solid rgba(52, 152, 219, 0.25);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+      font-family: 'Tajawal', sans-serif;
+      animation: fadeIn 0.6s ease-out, floatSubtle 4s ease-in-out infinite;
+    }
+
+    .remaining-elegant .elegant-icon {
+      font-size: 1.3rem;
+      color: #3498db;
+      animation: pulseIcon 2s infinite alternate;
+    }
+
+    .remaining-elegant .elegant-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #2c3e50;
+      direction: rtl;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .remaining-elegant.urgent {
+      background: rgba(231, 76, 60, 0.15);
+      border-color: rgba(231, 76, 60, 0.4);
+      animation: urgentPulse 1s infinite alternate;
+    }
+
+    .remaining-elegant.urgent .elegant-text,
+    .remaining-elegant.urgent .elegant-icon {
+      color: #e74c3c;
+    }
+
+    @keyframes pulseIcon {
+      0% { transform: scale(1); opacity: 0.8; }
+      100% { transform: scale(1.05); opacity: 1; }
+    }
+
+    @keyframes floatSubtle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes urgentPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.03); }
+    }
+
+    /* ✨ Animation des cartes de prière — version élégante */
+    .prayer-item {
+      position: absolute;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 10;
+      transform-origin: center;
+      opacity: 0;
+      animation: spiralIn 0.8s ease-out forwards, floatPrayer 6s ease-in-out infinite;
+    }
+
+    @keyframes spiralIn {
+      0% {
+        opacity: 0;
+        transform: scale(0) rotate(-180deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .prayer-item:nth-child(1) { animation-delay: 0.1s; }
+    .prayer-item:nth-child(2) { animation-delay: 0.2s; }
+    .prayer-item:nth-child(3) { animation-delay: 0.3s; }
+    .prayer-item:nth-child(4) { animation-delay: 0.4s; }
+    .prayer-item:nth-child(5) { animation-delay: 0.5s; }
+    .prayer-item:nth-child(6) { animation-delay: 0.6s; }
+
+    /* 🌿 Animation continue : flottement doux */
+    @keyframes floatPrayer {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1deg); }
+    }
+
+    /* ✨ Survol : effet 3D doux */
+    .prayer-item:hover {
+      transform: scale(1.12) translateY(-3px) !important;
+      box-shadow: 0 12px 30px rgba(52, 152, 219, 0.25), 0 0 0 2px rgba(52, 152, 219, 0.1);
+      z-index: 35;
+      background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(240,249,255,1));
+    }
+
+    /* 🌟 Prière active : animation de lueur */
+    .prayer-item.active {
+      transform: scale(1.18) translateY(-5px) !important;
+      box-shadow: 0 15px 35px rgba(52, 152, 219, 0.35), 0 0 0 3px rgba(52, 152, 219, 0.2);
+      z-index: 40;
+      background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(230,247,255,1));
+      animation: glowPulse 3s ease-in-out infinite, floatPrayer 6s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% {
+        box-shadow: 0 15px 35px rgba(52, 152, 219, 0.35), 0 0 0 3px rgba(52, 152, 219, 0.2);
+      }
+      50% {
+        box-shadow: 0 15px 35px rgba(52, 152, 219, 0.5), 0 0 0 5px rgba(52, 152, 219, 0.3);
+      }
+    }
+
+    /* 🌙 Lueur très douce en fond des cartes actives */
+    .prayer-item.active::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: -5px;
+      right: -5px;
+      bottom: -5px;
+      background: radial-gradient(circle, rgba(52, 152, 219, 0.15) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: -1;
+      animation: softGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes softGlow {
+      0% { opacity: 0.3; }
+      100% { opacity: 0.6; }
+    }
+
+    /* 🎯 Icône et texte : animation subtile au hover */
+    .prayer-item:hover .prayer-icon,
+    .prayer-item.active .prayer-icon {
+      animation: bounceIcon 0.6s ease;
+    }
+
+    @keyframes bounceIcon {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    .prayer-item:hover .prayer-name,
+    .prayer-item:hover .prayer-time {
+      transform: scale(1.05);
+      transition: transform 0.3s ease;
+    }
+
+    .prayer-item.active .prayer-name,
+    .prayer-item.active .prayer-time {
+      font-weight: 700;
+      color: #2980b9;
+    }
+
+    .prayer-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 5px;
+      transition: transform 0.3s ease;
+    }
+
+    .prayer-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #3498db;
+      transition: transform 0.3s ease;
+    }
+
+    .prayer-icon {
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+      color: #3498db;
+      transition: transform 0.3s ease;
+    }
+
+    /* Progress bar */
+    .progress-ring {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .progress-circle {
+      fill: transparent;
+      stroke: #3498db;
+      stroke-width: 3;
+      stroke-dasharray: 1000;
+      stroke-dashoffset: 1000;
+      transition: all 1s ease-in-out;
+      transform: rotate(-90deg);
+      transform-origin: center;
+    }
+
+    /* Indicateur de temps actuel */
+    .time-indicator {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #e74c3c;
+      border-radius: 50%;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      box-shadow: 0 0 10px rgba(231, 76, 60, 0.8);
+    }
+
+    .city-selector {
+      margin: 40px auto;
+      max-width: 450px;
+      padding: 25px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      position: relative;
+      z-index: 10;
+      opacity: 0;
+      transform: translateY(30px) scale(0.9);
+      animation: fadeInUp 1s forwards 0.7s;
+    }
+
+    .city-selector h2 {
+      margin-bottom: 20px;
+      color: #3498db;
+      font-size: 1.7rem;
+      font-family: 'Amiri', serif;
+      letter-spacing: 1px;
+    }
+
+    select#city-select {
+      width: 100%;
+      height: 55px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 15px;
+      padding: 0 20px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #2c3e50;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      appearance: none;
+      background-image: url("image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233498db' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 20px center;
+      background-size: 20px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(52, 152, 219, 0.2);
+    }
+
+    select#city-select:hover {
+      box-shadow: 0 8px 20px rgba(52, 152, 219, 0.2);
+      transform: scale(1.02);
+      border-color: #3498db;
+    }
+
+    /* ✨ Loader stylisé */
+    .loader-container {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 40px auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .loader-spinner {
+      width: 60px;
+      height: 60px;
+      border: 6px solid rgba(52, 152, 219, 0.2);
+      border-top: 6px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .loader-text {
+      margin-top: 15px;
+      font-size: 1rem;
+      color: #3498db;
+      font-weight: 600;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .error {
+      color: #e74c3c;
+      margin: 25px auto;
+      font-weight: 600;
+      font-size: 1.1rem;
+      max-width: 500px;
+      position: relative;
+      z-index: 10;
+      background: rgba(231, 76, 60, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid rgba(231, 76, 60, 0.2);
+    }
+
+    /* Bouton Réessayer */
+    .retry-btn {
+      margin-top: 15px;
+      padding: 12px 25px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .retry-btn:hover {
+      background: #2980b9;
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+
+    @media (max-width: 768px) {
+      header h1 { font-size: 2.5rem; }
+      .prayer-circle { width: 320px; height: 320px; }
+      .prayer-item {
+        width: 80px;
+        height: 80px;
+        animation: spiralIn 0.6s ease-out forwards; /* désactive floatPrayer sur mobile */
+      }
+      .prayer-item.active {
+        animation: none;
+      }
+      .prayer-name { font-size: 0.8rem; }
+      .prayer-time { font-size: 1rem; }
+      select#city-select { height: 50px; font-size: 1.1rem; }
+    }
+
+    .footer {
+      margin: 50px auto 30px;
+      font-size: 1rem;
+      color: #7f8c8d;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 15px;
+      max-width: 500px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+<body>
+
+  <!-- 🌅 Diaporama de fond -->
+  <div class="bg-slideshow">
+    <img src="https://images.unsplash.com/photo-1518638150340-f706e86654de?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" style="animation-delay: 0s">
+    <img src="https://images.unsplash.com/photo-1581833973750-65d18a4de2f4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" style="animation-delay: 5s">
+    <img src="https://images.unsplash.com/photo-1509316785289-025f5b846b35?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" style="animation-delay: 10s">
+    <img src="https://images.unsplash.com/photo-1513407031738-683a4cbf2a5c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" style="animation-delay: 15s">
+    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" style="animation-delay: 20s">
+  </div>
+
+  <!-- 🌙 Lune décorative -->
+  <div class="moon"></div>
+
+  <!-- ✨ Étoiles scintillantes -->
+  <div class="stars"></div>
+
+  <header>
+    <h1 id="city-name">أوقات الصلاة</h1>
+    <p id="date">اختر مدينتك من القائمة أسفله</p>
+    <p id="ramadan-indicator">🌙 نحن في شهر رمضان — التوقيت الرسمي: UTC+0</p>
+  </header>
+
+  <!-- ✨ Loader stylisé -->
+  <div class="loader-container" id="loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">جارٍ التحميل... 🌙</div>
+  </div>
+
+  <!-- Cercle des prières -->
+  <div class="prayer-circle">
+    <svg class="progress-ring" width="380" height="380">
+      <circle class="progress-circle" cx="190" cy="190" r="180"></circle>
+    </svg>
+    
+    <div class="center-time">
+      <div class="current-prayer" id="current-prayer-name">الفجر</div>
+      <div class="current-time" id="current-prayer-time">--:--</div>
+      <div class="next-prayer" id="next-prayer">التالي: الشروق 06:45</div>
+      <div class="remaining-elegant" id="remaining-time">
+        <i class="fas fa-clock elegant-icon" id="next-prayer-icon"></i>
+        <span class="elegant-text" id="remaining-text">—</span>
+      </div>
+    </div>
+    
+    <div class="prayer-item" id="prayer-fajr" style="top: 20px; left: 145px;">
+      <div class="prayer-icon"><i class="fas fa-moon"></i></div>
+      <div class="prayer-name">الفجر</div>
+      <div class="prayer-time">--:--</div>
+    </div>
+    
+    <div class="prayer-item" id="prayer-sunrise" style="top: 70px; left: 260px;">
+      <div class="prayer-icon"><i class="fas fa-sun"></i></div>
+      <div class="prayer-name">الشروق</div>
+      <div class="prayer-time">--:--</div>
+    </div>
+    
+    <div class="prayer-item" id="prayer-dhuhr" style="top: 145px; left: 300px;">
+      <div class="prayer-icon"><i class="fas fa-sun"></i></div>
+      <div class="prayer-name">الظهر</div>
+      <div class="prayer-time">--:--</div>
+    </div>
+    
+    <div class="prayer-item" id="prayer-asr" style="top: 225px; left: 260px;">
+      <div class="prayer-icon"><i class="fas fa-cloud-sun"></i></div>
+      <div class="prayer-name">العصر</div>
+      <div class="prayer-time">--:--</div>
+    </div>
+    
+    <div class="prayer-item" id="prayer-maghrib" style="top: 270px; left: 145px;">
+      <div class="prayer-icon"><i class="fas fa-sun"></i></div>
+      <div class="prayer-name">المغرب</div>
+      <div class="prayer-time">--:--</div>
+    </div>
+    
+    <div class="prayer-item" id="prayer-isha" style="top: 225px; left: 30px;">
+      <div class="prayer-icon"><i class="fas fa-star"></i></div>
+      <div class="prayer-name">العشاء</div>
+      <div class="prayer-time">--:--</div>
+    </div>
+    
+    <div class="time-indicator"></div>
+  </div>
+
+  <div class="city-selector">
+    <h2><i class="fas fa-city"></i> اختر مدينتك</h2>
+    <select id="city-select">
+      <option value="" disabled selected>اختر مدينة...</option>
+      <!-- Rempli dynamiquement par JS -->
+    </select>
+    <button id="retry-btn" class="retry-btn">
+      <i class="fas fa-sync"></i> أعد المحاولة
+    </button>
+  </div>
+
+  <div id="error-message" class="error"></div>
+
+  <div class="footer">
+    <i class="fas fa-moon"></i> أوقات الصلاة | <i class="fas fa-bolt"></i> مدعوم ب API Aladhan (طريقة المغرب الرسمية) | <i class="fas fa-flag"></i> مدن مغربية
+  </div>
+
+  <script>
+    const citySelect = document.getElementById('city-select');
+    const loader = document.getElementById('loader');
+    const errorMessage = document.getElementById('error-message');
+    const progressCircle = document.querySelector('.progress-circle');
+    const timeIndicator = document.querySelector('.time-indicator');
+    const retryBtn = document.getElementById('retry-btn');
+    const prayerCircle = document.querySelector('.prayer-circle');
+    const ramadanIndicator = document.getElementById('ramadan-indicator');
+
+    // Fonction pour détecter Ramadan (à mettre à jour chaque année)
+    function isRamadan() {
+      const today = new Date();
+      // Ramadan 1446H = ~1er mars 2025 au 30 mars 2025
+      const ramadanStart = new Date('2025-03-01T00:00:00');
+      const ramadanEnd = new Date('2025-03-30T23:59:59');
+      return today >= ramadanStart && today <= ramadanEnd;
+    }
+
+    // Coordonnées GPS précises pour chaque ville
+    const cityCoordinates = {
+      "الدار البيضاء": { lat: 33.5731, lng: -7.5898 },
+      "مراكش": { lat: 31.6295, lng: -7.9811 },
+      "فاس": { lat: 34.0334, lng: -4.9998 },
+      "الرباط": { lat: 34.0209, lng: -6.8416 },
+      "طنجة": { lat: 35.7676, lng: -5.8037 },
+      "أكادير": { lat: 30.4209, lng: -9.5962 },
+      "وجدة": { lat: 34.6799, lng: -1.9122 },
+      "تطوان": { lat: 35.5799, lng: -5.3647 },
+      "خريبكة": { lat: 32.8781, lng: -6.8396 },
+      "بني ملال": { lat: 32.3476, lng: -6.3677 },
+      "مكناس": { lat: 33.8938, lng: -5.5473 },
+      "آسفي": { lat: 32.3077, lng: -9.2379 },
+      "سلا": { lat: 34.0498, lng: -6.7994 },
+      "القنيطرة": { lat: 34.2721, lng: -6.5868 },
+      "الحسيمة": { lat: 35.1983, lng: -3.9357 },
+      "تاوريرت": { lat: 34.4108, lng: -2.9063 },
+      "ورزازات": { lat: 30.9217, lng: -6.8996 },
+      "تازة": { lat: 34.2197, lng: -4.0095 },
+      "خنيفرة": { lat: 32.9333, lng: -5.6667 },
+      "جرسيف": { lat: 34.3428, lng: -3.3717 },
+      "المحمدية": { lat: 33.6872, lng: -7.3844 },
+      "بريشيد": { lat: 33.2667, lng: -7.5833 },
+      "سطات": { lat: 33.0600, lng: -7.6500 },
+      "بركان": { lat: 34.8200, lng: -2.2600 },
+      "تاونات": { lat: 34.5300, lng: -4.6700 },
+      "شفشاون": { lat: 35.1733, lng: -5.2653 }
+    };
+
+    // Liste des villes
+    const villesMaroc = [
+      "الدار البيضاء", "مراكش", "فاس", "الرباط", "طنجة",
+      "أكادير", "وجدة", "تطوان", "خريبكة", "بني ملال",
+      "مكناس", "آسفي", "سلا", "القنيطرة", "الحسيمة",
+      "تاوريرت", "ورزازات", "تازة", "خنيفرة", "جرسيف",
+      "المحمدية", "بريشيد", "سطات", "بركان", "تاونات", "شفشاون"
+    ];
+
+    // Générer les options
+    villesMaroc.forEach(ville => {
+      const option = document.createElement('option');
+      option.value = ville;
+      option.textContent = ville;
+      citySelect.appendChild(option);
+    });
+
+    // Fonction API avec GPS + gestion Ramadan
+    async function fetchPrayerTimes(city) {
+      if (!city) return;
+
+      loader.style.display = 'flex';
+      errorMessage.textContent = '';
+      retryBtn.style.display = 'none';
+
+      try {
+        const coords = cityCoordinates[city];
+        if (!coords) throw new Error('الإحداثيات غير متوفرة');
+
+        const today = new Date();
+        const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+        // Forcer le fuseau selon Ramadan
+        const timezoneOffset = isRamadan() ? 0 : 1;
+
+        const response = await axios.get('https://api.aladhan.com/v1/timings', {
+          params: {
+            latitude: coords.lat,
+            longitude: coords.lng,
+            date: dateStr,
+            method: 13, // Méthode officielle marocaine
+            school: 0,
+            timezone: timezoneOffset
+          }
+        });
+
+        const data = response.data;
+        if (data.code !== 200) throw new Error('فشل في جلب الأوقات');
+
+        const timings = data.data.timings;
+        const date = data.data.date.readable;
+
+        // Mise à jour UI
+        document.getElementById('city-name').textContent = city;
+        document.getElementById('date').textContent = date;
+
+        // Indicateur Ramadan
+        if (isRamadan()) {
+          ramadanIndicator.style.display = 'block';
+          document.body.style.background = 'linear-gradient(135deg, #1a2a6c, #2c3e50, #4a235a)';
+        } else {
+          ramadanIndicator.style.display = 'none';
+          document.body.style.background = 'linear-gradient(135deg, #e6f7ff, #f0f9ff, #ffffff)';
+        }
+
+        // Mettre à jour les prières
+        document.getElementById('prayer-fajr').querySelector('.prayer-time').textContent = timings.Fajr;
+        document.getElementById('prayer-sunrise').querySelector('.prayer-time').textContent = timings.Sunrise;
+        document.getElementById('prayer-dhuhr').querySelector('.prayer-time').textContent = timings.Dhuhr;
+        document.getElementById('prayer-asr').querySelector('.prayer-time').textContent = timings.Asr;
+        document.getElementById('prayer-maghrib').querySelector('.prayer-time').textContent = timings.Maghrib;
+        document.getElementById('prayer-isha').querySelector('.prayer-time').textContent = timings.Isha;
+
+        updateCurrentPrayer(timings);
+
+      } catch (error) {
+        console.error('Erreur:', error);
+        errorMessage.textContent = '❌ تأكد من الاتصال بالإنترنت أو صحة المدينة.';
+        retryBtn.style.display = 'block';
+      } finally {
+        loader.style.display = 'none';
+      }
+    }
+
+    // Fonction de mise à jour prière actuelle (fuseau forcé Maroc)
+    function updateCurrentPrayer(timings) {
+      const timeZone = 'Africa/Casablanca';
+      const now = new Date();
+
+      const localTimeString = new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(now);
+
+      const [currentHour, currentMinute] = localTimeString.split(':').map(Number);
+      const currentTime = currentHour * 60 + currentMinute;
+
+      const prayerTimes = [
+        { name: 'الفجر', time: timings.Fajr, element: document.getElementById('prayer-fajr') },
+        { name: 'الشروق', time: timings.Sunrise, element: document.getElementById('prayer-sunrise') },
+        { name: 'الظهر', time: timings.Dhuhr, element: document.getElementById('prayer-dhuhr') },
+        { name: 'العصر', time: timings.Asr, element: document.getElementById('prayer-asr') },
+        { name: 'المغرب', time: timings.Maghrib, element: document.getElementById('prayer-maghrib') },
+        { name: 'العشاء', time: timings.Isha, element: document.getElementById('prayer-isha') }
+      ];
+
+      prayerTimes.forEach(prayer => {
+        const [hours, minutes] = prayer.time.split(':').map(Number);
+        prayer.timeInMinutes = hours * 60 + minutes;
+      });
+
+      let currentPrayer = null;
+      let nextPrayer = null;
+
+      for (let i = 0; i < prayerTimes.length; i++) {
+        if (currentTime < prayerTimes[i].timeInMinutes) {
+          nextPrayer = prayerTimes[i];
+          currentPrayer = i > 0 ? prayerTimes[i - 1] : prayerTimes[prayerTimes.length - 1];
+          break;
+        }
+      }
+
+      if (!nextPrayer) {
+        currentPrayer = prayerTimes[prayerTimes.length - 1];
+        nextPrayer = prayerTimes[0];
+      }
+
+      if (currentPrayer) {
+        document.getElementById('current-prayer-name').textContent = currentPrayer.name;
+        document.getElementById('current-prayer-time').textContent = currentPrayer.time;
+
+        prayerTimes.forEach(prayer => {
+          prayer.element.classList.remove('active');
+        });
+        currentPrayer.element.classList.add('active');
+
+        const prayerColors = {
+          'الفجر': '#9b59b6',
+          'الشروق': '#f39c12',
+          'الظهر': '#e67e22',
+          'العصر': '#27ae60',
+          'المغرب': '#e74c3c',
+          'العشاء': '#3498db'
+        };
+        const color = prayerColors[currentPrayer.name] || '#3498db';
+        progressCircle.style.stroke = color;
+        timeIndicator.style.background = color;
+        timeIndicator.style.boxShadow = `0 0 10px ${color}80`;
+
+        updateProgressIndicator(currentPrayer, nextPrayer, currentTime);
+      }
+
+      if (nextPrayer) {
+        document.getElementById('next-prayer').textContent = `التالي: ${nextPrayer.name} ${nextPrayer.time}`;
+      }
+    }
+
+    // Mise à jour indicateur de progression + temps restant
+    function updateProgressIndicator(currentPrayer, nextPrayer, currentTime) {
+      let totalTime = nextPrayer.timeInMinutes - currentPrayer.timeInMinutes;
+      if (totalTime <= 0) totalTime += 24 * 60;
+
+      let elapsedTime = currentTime - currentPrayer.timeInMinutes;
+      if (elapsedTime < 0) elapsedTime += 24 * 60;
+
+      const progress = (elapsedTime / totalTime) * 100;
+
+      const circumference = 2 * Math.PI * 180;
+      const offset = circumference - (progress / 100) * circumference;
+      progressCircle.style.strokeDasharray = circumference;
+      progressCircle.style.strokeDashoffset = offset;
+
+      const angle = (progress / 100) * 360;
+      const radius = 180;
+      const x = 190 + radius * Math.sin(angle * Math.PI / 180);
+      const y = 190 - radius * Math.cos(angle * Math.PI / 180);
+      timeIndicator.style.left = `${x}px`;
+      timeIndicator.style.top = `${y}px`;
+
+      // Temps restant — version élégante
+      const remainingMinutes = totalTime - elapsedTime;
+      const hours = Math.floor(remainingMinutes / 60);
+      const minutes = Math.floor(remainingMinutes % 60);
+
+      let text = '';
+      if (hours > 0) {
+        text = `${hours} ساعة و ${minutes} دقيقة`;
+      } else {
+        text = `${minutes} دقيقة`;
+      }
+
+      const remainingTextEl = document.getElementById('remaining-text');
+      const nextPrayerIconEl = document.getElementById('next-prayer-icon');
+
+      // Icône dynamique selon la prière suivante
+      const prayerIcons = {
+        'الفجر': 'fas fa-moon',
+        'الشروق': 'fas fa-sun',
+        'الظهر': 'fas fa-sun',
+        'العصر': 'fas fa-cloud-sun',
+        'المغرب': 'fas fa-sun',
+        'العشاء': 'fas fa-star'
+      };
+
+      if (nextPrayer && nextPrayer.name) {
+        nextPrayerIconEl.className = `${prayerIcons[nextPrayer.name] || 'fas fa-clock'} elegant-icon`;
+        remainingTextEl.textContent = `${text} للصلاة التالية`;
+      } else {
+        remainingTextEl.textContent = '—';
+        nextPrayerIconEl.className = 'fas fa-clock elegant-icon';
+      }
+
+      // Effet urgence si < 10 min
+      const remainingContainer = document.querySelector('.remaining-elegant');
+      if (remainingMinutes < 10) {
+        remainingContainer.classList.add('urgent');
+      } else {
+        remainingContainer.classList.remove('urgent');
+      }
+    }
+
+    // Événements
+    citySelect.addEventListener('change', (e) => {
+      const selectedCity = e.target.value;
+      if (selectedCity) {
+        prayerCircle.style.opacity = '0.7';
+        setTimeout(() => { prayerCircle.style.opacity = '1'; }, 300);
+        fetchPrayerTimes(selectedCity);
+      }
+    });
+
+    retryBtn.addEventListener('click', () => {
+      const selectedCity = citySelect.value;
+      if (selectedCity) {
+        retryBtn.style.display = 'none';
+        fetchPrayerTimes(selectedCity);
+      }
+    });
+
+    // Chargement initial
+    setTimeout(() => {
+      fetchPrayerTimes(villesMaroc[0]);
+    }, 1500);
+
+    // Rafraîchissement automatique
+    setInterval(() => {
+      const selectedCity = citySelect.value;
+      if (selectedCity) fetchPrayerTimes(selectedCity);
+    }, 60000);
+  </script>
+</body>
+</html>
